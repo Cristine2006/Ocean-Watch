@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#062b3a">
+  <meta name="description" content="OceanWatch marine and weather forecast dashboard for Ipil, Zamboanga Sibugay.">
+  <title>OceanWatch | Marine Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="OceanWatch home">
+        <span class="brand-mark">≈</span>
+        <span>ocean<span class="brand-accent">watch</span><small>MARINE INTELLIGENCE</small></span>
+      </a>
+
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav-item active" href="#overview"><span>▦</span> Overview</a>
+      <a class="nav-item" href="#analytics"><span>⌁</span> Marine analytics</a>
+      <a class="nav-item" href="#about"><span>ⓘ</span> About this project</a>
+
+      <div class="sidebar-bottom">
+        <span class="live-dot"></span>
+        <div><strong>Live API connection</strong><small>Open-Meteo · keyless APIs</small></div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">YOUR COASTAL CONDITIONS, AT A GLANCE</p>
+          <h1>Ocean conditions</h1>
+          <p class="subhead" id="locationSubtitle">Marine and weather forecast for Ipil, Zamboanga Sibugay</p>
+        </div>
+        <div class="top-actions">
+          <span class="location-pill">⌖ <span id="locationName">Ipil, Philippines</span></span>
+          <button id="refreshBtn" class="refresh-btn" type="button"><span>↻</span> Refresh</button>
+        </div>
+      </header>
+
+      <section class="location-search-panel" aria-label="Change dashboard location">
+        <div class="location-search-heading">
+          <strong>Search a Philippine province or municipality</strong>
+          <span>Search for a city or coastal area</span>
+        </div>
+        <div class="location-search-controls">
+          <input id="locationSearch" type="search" placeholder="Example: Tampilisan, Zamboanga del Norte" autocomplete="off" aria-label="Search location">
+          <button id="searchLocationBtn" type="button">Search location</button>
+        </div>
+        <div id="locationResults" class="location-results" role="listbox" aria-label="Location search results" hidden></div>
+        <p class="location-help">Search within the Philippines. You can type a municipality with its province, then choose the matching result. Coastal locations are recommended for marine wave data.</p>
+      </section>
+
+      <section class="hero-strip">
+        <div>
+          <span class="hero-kicker">MARINE MONITORING SYSTEM</span>
+          <h2>Know the sea before you go.</h2>
+          <p>Explore forecast wave conditions, wind speed, and precipitation around Ipil and Sibugay Bay.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <span class="sun"></span><span class="wave wave-one"></span>
+          <span class="wave wave-two"></span><span class="wave wave-three"></span>
+        </div>
+      </section>
+
+      <section class="control-row" aria-label="Dashboard controls">
+        <div class="control-intro">
+          <h2>Current forecast snapshot</h2>
+          <p>Latest available hourly forecast values</p>
+        </div>
+        <div class="control-actions">
+          <label for="forecastDays">FORECAST PERIOD</label>
+          <select id="forecastDays">
+            <option value="1">Next 24 hours</option>
+            <option value="2">Next 48 hours</option>
+            <option value="3" selected>Next 3 days</option>
+          </select>
+        </div>
+      </section>
+
+      <div id="loading" class="status-message" role="status">
+        <span class="spinner"></span> Connecting to marine and weather APIs…
+      </div>
+      <div id="error" class="error-message" role="alert" hidden></div>
+
+      <section class="stats-grid" aria-label="Current conditions">
+        <article class="stat-card">
+          <div class="stat-head"><span class="stat-icon ocean">〰</span><span class="source-tag">MARINE API</span></div>
+          <p>Wave height</p><div class="stat-value" id="waveValue">—</div>
+          <small>meters (m)</small><div class="stat-foot">Significant wave height</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-head"><span class="stat-icon violet">◷</span><span class="source-tag">MARINE API</span></div>
+          <p>Wave period</p><div class="stat-value" id="periodValue">—</div>
+          <small>seconds (s)</small><div class="stat-foot">Time between wave crests</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-head"><span class="stat-icon amber">↗</span><span class="source-tag">WEATHER API</span></div>
+          <p>Wind speed</p><div class="stat-value" id="windValue">—</div>
+          <small>kilometers per hour (km/h)</small><div class="stat-foot">10-meter wind speed</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-head"><span class="stat-icon blue">☂</span><span class="source-tag">WEATHER API</span></div>
+          <p>Rainfall amount</p><div class="stat-value" id="rainValue">—</div>
+          <small>millimeters (mm)</small><div class="stat-foot">Expected hourly rainfall</div>
+        </article>
+      </section>
+
+      <section id="analytics" class="analytics-section">
+        <div class="section-title">
+          <div>
+            <p class="eyebrow">FORECAST VISUALIZATION</p>
+            <h2>Marine &amp; weather analytics</h2>
+            <p>Hourly forecast data · chart tooltips show exact values</p>
+          </div>
+          <span id="updatedAt" class="updated-label">Waiting for data</span>
+        </div>
+
+        <div class="charts-grid">
+          <article class="chart-card">
+            <div class="chart-title"><div><span class="chart-number">01</span><h3>Wave height monitoring</h3><p>How wave height changes over time</p></div><span class="unit-chip">meters</span></div>
+            <div class="chart-container"><canvas id="waveChart" aria-label="Wave height line chart"></canvas></div>
+          </article>
+          <article class="chart-card">
+            <div class="chart-title"><div><span class="chart-number violet-text">02</span><h3>Wave period monitoring</h3><p>Time between successive wave crests</p></div><span class="unit-chip">seconds</span></div>
+            <div class="chart-container"><canvas id="periodChart" aria-label="Wave period line chart"></canvas></div>
+          </article>
+          <article class="chart-card">
+            <div class="chart-title"><div><span class="chart-number amber-text">03</span><h3>Wind speed forecast</h3><p>Hourly wind speed at 10 meters</p></div><span class="unit-chip">km/h</span></div>
+            <div class="chart-container"><canvas id="windChart" aria-label="Wind speed line chart"></canvas></div>
+          </article>
+          <article class="chart-card">
+            <div class="chart-title"><div><span class="chart-number blue-text">04</span><h3>Rainfall amount</h3><p>Expected rainfall amount by hour</p></div><span class="unit-chip">mm</span></div>
+            <div class="chart-container"><canvas id="rainChart" aria-label="Hourly rainfall amount bar chart"></canvas></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="about" class="about-card">
+        <div class="about-icon">ⓘ</div>
+        <div>
+          <h2>About OceanWatch</h2>
+          <p>OceanWatch combines Open-Meteo Marine API and Weather Forecast API data to help users explore changing ocean and atmospheric conditions around Ipil and Sibugay Bay.</p>
+          <p class="disclaimer"><strong>Safety note:</strong> This educational dashboard is not an official marine warning service. Always follow Philippine Coast Guard, PAGASA, and local authority advisories before travelling or going to sea.</p>
+        </div>
+      </section>
+
+      <footer>
+        <span>OCEANWATCH © 2026</span>
+        <span>Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Educational project</span>
+      </footer>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
